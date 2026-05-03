@@ -1,6 +1,8 @@
 import 'package:ecoquest/core/theme/app_colors.dart';
 import 'package:ecoquest/core/theme/app_text.dart';
+import 'package:ecoquest/data/seed/seed_definitions.dart';
 import 'package:ecoquest/features/teacher/providers/teacher_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
@@ -185,6 +187,12 @@ class _ScanNfcScreenState extends ConsumerState<ScanNfcScreen>
                         ),
                         child: _buildManualEntryButton(context),
                       ),
+                      if (kDebugMode) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                          child: _buildDebugSimulator(context),
+                        ),
+                      ],
                     ],
                   ),
                 ],
@@ -310,6 +318,104 @@ class _ScanNfcScreenState extends ConsumerState<ScanNfcScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _simulateTap(String uidNfc) async {
+    if (!mounted) return;
+    setState(() {
+      _isScanning = true;
+      _errorMessage = null;
+    });
+
+    final selectedAction = ref.read(selectedActionProvider);
+    if (selectedAction == null) {
+      if (!mounted) return;
+      context.go('/teacher');
+      return;
+    }
+
+    final repository = ref.read(tapRepositoryProvider);
+    final result = await repository.recordTap(
+      uidNfc: uidNfc,
+      actionType: selectedAction,
+      teacherId: 'teacher_001',
+    );
+
+    if (!mounted) return;
+    ref.read(tapResultProvider.notifier).state = result;
+    context.go('/teacher/result');
+  }
+
+  Widget _buildDebugSimulator(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B2631).withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF1B2631).withValues(alpha: 0.15),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Row(
+              children: [
+                const Icon(Icons.bug_report, size: 14, color: Color(0xFF944A00)),
+                const SizedBox(width: 6),
+                Text(
+                  'DEBUG — SIMULASI NFC TAP',
+                  style: AppText.labelCaps(color: const Color(0xFF944A00)),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: Color(0x261B2631)),
+          ...seedStudents.take(6).map((s) {
+            return InkWell(
+              onTap: () => _simulateTap(s['uid_nfc'] as String),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          (s['nama'] as String)[0],
+                          style: AppText.labelCaps(color: AppColors.primary),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s['nama'] as String, style: AppText.bodySm()),
+                          Text(
+                            '${s['kelas']} · UID: ${s['uid_nfc']}',
+                            style: AppText.labelCaps(color: AppColors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.nfc, size: 18, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
       ),
     );
   }
