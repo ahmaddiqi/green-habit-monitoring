@@ -105,6 +105,10 @@ Future<void> _writeDocument(
   try {
     final request = await client.patchUrl(Uri.parse(url));
     request.headers.set('Content-Type', 'application/json');
+    // 'Bearer owner' is the Firestore emulator bypass token — bypasses security
+    // rules so the seed script can write arbitrary documents regardless of auth.
+    // This only works against the local emulator, not production Firestore.
+    request.headers.set('Authorization', 'Bearer owner');
     request.write(jsonEncode(_toFirestoreDocument(data)));
     final response = await request.close();
     final responseBody = await response.transform(utf8.decoder).join();
