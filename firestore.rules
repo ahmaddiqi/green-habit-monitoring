@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Students: any authenticated user can read.
+    // Write restricted — students can update their own doc; XP/streak/level
+    // are updated by teachers running TapRepository transactions.
+    match /students/{studentId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == studentId;
+    }
+
+    // Action logs: append-only. Any authenticated user (teacher) can create.
+    // The timestamp == request.time check is intentionally omitted to allow
+    // the seed script to write backdated records against the emulator.
+    // Update and delete are forbidden to preserve the audit trail.
+    match /action_logs/{logId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.teacher_id == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
