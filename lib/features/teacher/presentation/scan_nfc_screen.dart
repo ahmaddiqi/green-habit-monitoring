@@ -147,53 +147,55 @@ class _ScanNfcScreenState extends ConsumerState<ScanNfcScreen>
                       ),
                     ),
                   ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Spacer(),
-                      _buildNfcAnimation(),
-                      const SizedBox(height: 48),
-                      Text(
-                        'Ready to Scan',
-                        style: AppText.h2(),
-                      ),
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 48),
-                        child: Text(
-                          'Tap your card against the back of the phone.',
-                          style: AppText.bodyLg(
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
+                  SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 32),
+                        _buildNfcAnimation(),
+                        const SizedBox(height: 48),
+                        Text(
+                          'Ready to Scan',
+                          style: AppText.h2(),
                         ),
-                      ),
-                      if (_errorMessage != null) ...[
                         const SizedBox(height: 16),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          padding: const EdgeInsets.symmetric(horizontal: 48),
                           child: Text(
-                            _errorMessage!,
-                            style: AppText.bodySm(color: AppColors.error),
+                            'Tap your card against the back of the phone.',
+                            style: AppText.bodyLg(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ),
-                      ],
-                      const Spacer(),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 16,
-                        ),
-                        child: _buildManualEntryButton(context),
-                      ),
-                      if (kDebugMode) ...[
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: 16),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Text(
+                              _errorMessage!,
+                              style: AppText.bodySm(color: AppColors.error),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 32),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                          child: _buildDebugSimulator(context),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 16,
+                          ),
+                          child: _buildManualEntryButton(context),
                         ),
+                        if (kDebugMode) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                            child: _buildDebugSimulator(context),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ],
               ),
